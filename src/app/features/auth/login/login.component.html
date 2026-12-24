@@ -1,0 +1,82 @@
+<div class="auth-page">
+
+  <!-- LEFT — branding panel -->
+  <div class="auth-left">
+    <div class="brand">
+      <div class="brand-icon">☁️</div>
+      <span class="brand-name">CloudApp</span>
+    </div>
+
+    <h1 class="left-headline">
+      Your cloud lab,<br>
+      <span class="accent">ready in seconds</span>
+    </h1>
+
+    <p class="left-sub">
+      Deploy and manage virtual machines on VMware — clone templates,
+      monitor resources in real-time, connect via SSH from anywhere.
+    </p>
+
+    <div class="trust-items">
+      <div class="trust-item">
+        <div class="trust-icon">⚡</div>
+        <span>VM cloned and running in under 60 seconds</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">📊</div>
+        <span>Real-time CPU, RAM and disk monitoring</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🔒</div>
+        <span>JWT-secured — each user sees only their VMs</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon">🎓</div>
+        <span>Training sessions with bulk VM deployment</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — form panel -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      <h2 class="form-heading">Welcome back</h2>
+      <p class="form-sub">Sign in to your CloudApp account</p>
+
+      @if (errorMessage) {
+        <div class="error-msg">{{ errorMessage }}</div>
+      }
+
+      <form (ngSubmit)="verifyLogin()">
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" name="username" type="text"
+                 placeholder="your username" [(ngModel)]="username" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" name="password" type="password"
+                 placeholder="••••••••" [(ngModel)]="password" autocomplete="current-password" />
+        </div>
+
+        <div class="form-footer-row">
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button class="btn-submit" type="submit">Sign in</button>
+
+      </form>
+
+      <div class="divider"><span>New to CloudApp?</span></div>
+
+      <p class="register-link">
+        Don't have an account? <a routerLink="/register">Create one free</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,116 @@
+<div class="auth-page">
+
+  <!-- LEFT — branding panel -->
+  <div class="auth-left">
+    <div class="brand">
+      <div class="brand-icon">☁️</div>
+      <span class="brand-name">CloudApp</span>
+    </div>
+
+    <h1 class="left-headline">
+      One platform,<br>
+      <span class="accent">three roles</span>
+    </h1>
+
+    <p class="left-sub">
+      Whether you're a student, a trainer or an admin —
+      CloudApp adapts to your role and gives you exactly the tools you need.
+    </p>
+
+    <div class="role-cards">
+      <div class="role-card">
+        <div class="role-card-icon user">👤</div>
+        <div class="role-card-text">
+          <strong>User</strong>
+          <span>Clone VMs, monitor resources, connect via SSH</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-card-icon formateur">🎓</div>
+        <div class="role-card-text">
+          <strong>Formateur</strong>
+          <span>Deploy training sessions with bulk VM provisioning</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-card-icon admin">🛡️</div>
+        <div class="role-card-text">
+          <strong>Admin</strong>
+          <span>Manage users, templates, plans and platform logs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — form panel -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+
+      <h2 class="form-heading">Create your account</h2>
+      <p class="form-sub">Free to start — no credit card required</p>
+
+      @if (errorMessage) {
+        <div class="error-msg">{{ errorMessage }}</div>
+      }
+
+      @if (pendingMessage) {
+        <div class="success-banner">
+          ✅ {{ pendingMessage }}<br>
+          <small>Redirecting to login...</small>
+        </div>
+      }
+
+      <form (ngSubmit)="register()">
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" name="username" type="text"
+                 placeholder="Choose a username" [(ngModel)]="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email address</label>
+          <input class="form-input" name="email" type="email"
+                 placeholder="you@example.com" [(ngModel)]="email" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" name="password" type="password"
+                 placeholder="••••••••" [(ngModel)]="password" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm password</label>
+          <input class="form-input" name="confirmPassword" type="password"
+                 placeholder="••••••••" [(ngModel)]="confirmPassword" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">I am a</label>
+          <div class="role-selector">
+            <div class="role-option" [class.active]="selectedRole === 'user'"
+                 (click)="selectedRole = 'user'">👤 User</div>
+            <div class="role-option" [class.active]="selectedRole === 'formateur'"
+                 (click)="selectedRole = 'formateur'">🎓 Formateur</div>
+          </div>
+        </div>
+
+        @if (selectedRole === 'formateur') {
+          <div class="info-banner">
+            🕐 Formateur accounts require admin approval before you can log in.
+          </div>
+        }
+
+        <button class="btn-submit" type="submit">Create account</button>
+
+      </form>
+
+      <p class="login-link">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+
+    </div>
+  </div>
+
+</div>

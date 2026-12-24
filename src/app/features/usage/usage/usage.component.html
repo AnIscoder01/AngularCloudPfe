@@ -1,0 +1,276 @@
+<div class="usage-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Hello, <span class="username">{{ username }}</span></h2>
+      <p>Track your VM usage and simulate cloud consumption costs.</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'logs'"      (click)="switchTab('logs')">📋 Usage Logs</button>
+    <button class="tab" [class.active]="activeTab === 'simulator'" (click)="switchTab('simulator')">💰 Cost Simulator</button>
+  </div>
+
+  <!-- ══════════════════════════ LOGS TAB ══════════════════════════ -->
+  @if (activeTab === 'logs') {
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total sessions</div>
+        <div class="stat-value">{{ poweredOnLogs.length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total time</div>
+        <div class="stat-value blue">{{ totalHours }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Estimated cost</div>
+        <div class="stat-value green">{{ estimatedCost }} €</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:25%">VM</th>
+            <th style="width:14%">Action</th>
+            <th style="width:20%">Started</th>
+            <th style="width:20%">Ended</th>
+            <th style="width:21%">Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of logs; track log.id) {
+            <tr>
+              <td>
+                <div class="vm-name">{{ log.vmName ?? log.vmId }}</div>
+                <div class="vm-id">{{ log.vmId }}</div>
+              </td>
+              <td>
+                <span class="badge"
+                      [class.badge-on]="log.action === 'POWER_ON'"
+                      [class.badge-off]="log.action === 'POWER_OFF'"
+                      [class.badge-clone]="log.action === 'CLONE'"
+                      [class.badge-delete]="log.action === 'DELETE'">
+                  {{ actionLabel(log.action) }}
+                </span>
+              </td>
+              <td class="date-text">{{ formatDate(log.startedAt) }}</td>
+              <td class="date-text">{{ log.endedAt ? formatDate(log.endedAt) : 'Running...' }}</td>
+              <td>
+                <span class="chip">{{ log.durationMinutes != null ? formatDuration(log.durationMinutes) : 'Running...' }}</span>
+              </td>
+            </tr>
+          }
+          @if (logs.length === 0) {
+            <tr><td colspan="5" class="empty-td">No usage logs yet. Power on a VM to start tracking.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ══════════════════════ SIMULATOR TAB ══════════════════════════ -->
+  @if (activeTab === 'simulator') {
+
+    @if (simLoading) {
+      <div class="sim-loading"><div class="spin"></div><span>Loading consumption data...</span></div>
+    }
+
+    @if (!simLoading && summary) {
+
+      <!-- KPI row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">This month</div>
+          <div class="kpi-value green">{{ summary.totalCost | number:'1.2-2' }} €</div>
+          <div class="kpi-sub">{{ summary.totalHours | number:'1.1-1' }}h uptime</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Projected month-end</div>
+          <div class="kpi-value orange">{{ summary.projectedCost | number:'1.2-2' }} €</div>
+          <div class="kpi-sub">Day {{ summary.daysElapsed }} / {{ summary.daysInMonth }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last month</div>
+          <div class="kpi-value blue">{{ summary.lastMonthCost | number:'1.2-2' }} €</div>
+          <div class="kpi-sub">reference period</div>
+        </div>
+        <div class="kpi-card pricing-card">
+          <div class="kpi-label">Pricing model</div>
+          <div class="price-line">Base <span>{{ summary.pricing.basePerHour | number:'1.3-3' }}€/hr</span></div>
+          <div class="price-line">CPU  <span>{{ summary.pricing.cpuPerVcpuHour | number:'1.3-3' }}€/vCPU/hr</span></div>
+          <div class="price-line">RAM  <span>{{ summary.pricing.ramPerGbHour | number:'1.3-3' }}€/GB/hr</span></div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+
+        <!-- Daily cost bar chart -->
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <span class="chart-title">📈 Daily cost</span>
+            <select class="time-sel" [(ngModel)]="selectedDays" (change)="onDaysChange()">
+              <option [value]="7">Last 7 days</option>
+              <option [value]="14">Last 14 days</option>
+              <option [value]="30">Last 30 days</option>
+            </select>
+          </div>
+          <div class="chart-wrap-tall">
+            <canvas #dailyChart></canvas>
+          </div>
+        </div>
+
+        <!-- VM cost donut -->
+        @if (summary.perVm.length > 0) {
+          <div class="chart-card narrow">
+            <div class="chart-title">🖥️ By VM</div>
+            <div class="chart-wrap-tall">
+              <canvas #vmPieChart></canvas>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Per-VM table -->
+      @if (summary.perVm.length > 0) {
+        <div class="section-title">Cost breakdown per VM</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>VM Name</th>
+                <th>Sessions</th>
+                <th>Uptime</th>
+                <th>Avg CPU</th>
+                <th>Avg RAM</th>
+                <th>Cost</th>
+                <th>Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (vm of summary.perVm; track vm.vmId) {
+                <tr>
+                  <td class="vm-name">{{ vm.vmName }}</td>
+                  <td>{{ vm.sessions }}</td>
+                  <td><span class="chip">{{ vm.hours | number:'1.1-1' }}h</span></td>
+                  <td>
+                    <div class="mini-bar">
+                      <div class="mini-fill blue" [style.width.%]="vm.avgCpu"></div>
+                    </div>
+                    <span class="mini-val">{{ vm.avgCpu }}%</span>
+                  </td>
+                  <td>
+                    <div class="mini-bar">
+                      <div class="mini-fill green" [style.width.%]="vm.avgRam"></div>
+                    </div>
+                    <span class="mini-val">{{ vm.avgRam }}%</span>
+                  </td>
+                  <td class="cost-cell">{{ vm.cost | number:'1.3-3' }} €</td>
+                  <td>
+                    <div class="mini-bar">
+                      <div class="mini-fill orange"
+                           [style.width.%]="summary.totalCost > 0 ? (vm.cost / summary.totalCost * 100) : 0">
+                      </div>
+                    </div>
+                    <span class="mini-val">
+                      {{ summary.totalCost > 0 ? (vm.cost / summary.totalCost * 100 | number:'1.0-0') : 0 }}%
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- AI Prediction panel -->
+      <div class="ai-section">
+        <div class="ai-header">
+          <div>
+            <div class="section-title">🤖 AI Prediction & Recommendations</div>
+            <p class="ai-sub">Powered by Claude AI — analyzes your usage trends</p>
+          </div>
+          @if (!prediction && !predLoading) {
+            <button class="btn-predict" (click)="loadPrediction()">Generate Analysis</button>
+          }
+        </div>
+
+        @if (predLoading) {
+          <div class="sim-loading"><div class="spin"></div><span>Claude is analyzing your usage patterns...</span></div>
+        }
+
+        @if (prediction) {
+          <div class="prediction-grid">
+
+            <!-- Prediction card -->
+            <div class="pred-card main-pred">
+              <div class="pred-label">Predicted next month</div>
+              <div class="pred-amount">{{ prediction.predictedNextMonth | number:'1.2-2' }} €</div>
+              <div class="pred-trend" [style.color]="trendColor(prediction.trend)">
+                {{ trendIcon(prediction.trend) }} {{ prediction.trend | titlecase }}
+                @if (prediction.trendPercent) {
+                  ({{ prediction.trendPercent > 0 ? '+' : '' }}{{ prediction.trendPercent | number:'1.0-0' }}%)
+                }
+              </div>
+              <div class="confidence-badge">Confidence: {{ prediction.confidence }}</div>
+            </div>
+
+            <!-- Efficiency score -->
+            <div class="pred-card score-card">
+              <div class="pred-label">Efficiency score</div>
+              <div class="score-ring">
+                <svg viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+                  <circle cx="40" cy="40" r="34" fill="none"
+                          [attr.stroke]="efficiencyColor"
+                          stroke-width="8"
+                          stroke-linecap="round"
+                          [attr.stroke-dasharray]="213.6"
+                          [attr.stroke-dashoffset]="213.6 - (213.6 * prediction.efficiencyScore / 100)"
+                          transform="rotate(-90 40 40)"/>
+                </svg>
+                <div class="score-text" [style.color]="efficiencyColor">{{ prediction.efficiencyScore }}</div>
+              </div>
+            </div>
+
+            <!-- Narrative summary -->
+            <div class="pred-card summary-card">
+              <div class="pred-label">Analysis</div>
+              <p class="pred-summary">{{ prediction.summary }}</p>
+              @if (prediction.costDrivers?.length) {
+                <div class="drivers-label">Top cost drivers</div>
+                @for (d of prediction.costDrivers; track d) {
+                  <div class="driver-chip">⚡ {{ d }}</div>
+                }
+              }
+            </div>
+
+          </div>
+
+          <!-- Recommendations -->
+          @if (prediction.recommendations?.length) {
+            <div class="reco-title">💡 Optimization recommendations</div>
+            <div class="reco-grid">
+              @for (r of prediction.recommendations; track $index) {
+                <div class="reco-card">
+                  <div class="reco-header">
+                    <span class="reco-index">{{ $index + 1 }}</span>
+                    <span class="reco-name">{{ r.title }}</span>
+                    <span class="reco-saving">{{ r.saving }}</span>
+                  </div>
+                  <p class="reco-detail">{{ r.detail }}</p>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+
+    }
+  }
+
+</div>

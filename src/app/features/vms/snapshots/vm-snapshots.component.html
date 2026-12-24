@@ -1,0 +1,58 @@
+<div class="snap-panel">
+
+  <div class="snap-header">
+    <span class="snap-title">📸 Snapshots — {{ vmName }}</span>
+    <span class="snap-count">{{ snapshots.length }} snapshot{{ snapshots.length !== 1 ? 's' : '' }}</span>
+  </div>
+
+  <!-- Create form -->
+  <div class="create-form">
+    <input class="snap-input" [(ngModel)]="newName" placeholder="Snapshot name (e.g. before-update)" />
+    <input class="snap-input" [(ngModel)]="newDesc" placeholder="Description (optional)" />
+    <button class="btn-create" [disabled]="creating || !newName.trim()" (click)="createSnapshot()">
+      @if (creating) { <span class="mini-spin"></span> Creating... }
+      @else { + Create Snapshot }
+    </button>
+  </div>
+
+  <!-- List -->
+  @if (loading) {
+    <div class="snap-loading"><div class="mini-spin"></div></div>
+  }
+
+  @if (!loading && snapshots.length === 0) {
+    <div class="snap-empty">No snapshots yet. Create one to save the current VM state.</div>
+  }
+
+  @if (!loading && snapshots.length > 0) {
+    <div class="snap-list">
+      @for (snap of snapshots; track snap.id) {
+        <div class="snap-item">
+          <div class="snap-info">
+            <span class="snap-icon">📷</span>
+            <div>
+              <div class="snap-name">{{ snap.name }}</div>
+              @if (snap.description) {
+                <div class="snap-desc">{{ snap.description }}</div>
+              }
+              @if (snap.createTime) {
+                <div class="snap-date">{{ snap.createTime | date:'dd/MM/yyyy HH:mm' }}</div>
+              }
+            </div>
+          </div>
+          <div class="snap-actions">
+            <button class="btn-restore" (click)="restore(snap)">↩ Restore</button>
+            <button class="btn-delete" (click)="delete(snap)">🗑</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (toast.show) {
+    <div class="snap-toast" [class.snap-toast-error]="toast.type === 'error'">
+      {{ toast.msg }}
+    </div>
+  }
+
+</div>

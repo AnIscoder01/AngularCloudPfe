@@ -1,0 +1,121 @@
+<div class="page">
+
+  <div class="page-header">
+    <h2>Hello, <span class="username">{{ username }}</span> — choose a template</h2>
+    <p>Select a VM template below and clone it to your personal dashboard.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">🖥️</div>
+      <div>
+        <div class="stat-label">Available</div>
+        <div class="stat-value">{{ newlist.length }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🟢</div>
+      <div>
+        <div class="stat-label">Online</div>
+        <div class="stat-value on">{{ poweredOnCount }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚫</div>
+      <div>
+        <div class="stat-label">Offline</div>
+        <div class="stat-value off">{{ poweredOffCount }}</div>
+      </div>
+    </div>
+  </div>
+
+  @if (showWait) {
+    <div class="wait-wrap">
+      <div class="spinner"></div>
+      <p style="color:#6b7a8d; font-size:13px;">Cloning your VM, please wait...</p>
+    </div>
+  }
+
+  <!-- Template cards -->
+  @if (!showWait) {
+    @if (newlist.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">🖥️</div>
+        <p>No templates available yet. Ask your admin to add one.</p>
+      </div>
+    } @else {
+      <div class="templates-grid">
+        @for (t of newlist; track t.id) {
+          <div class="template-card">
+
+            <!-- Header -->
+            <div class="card-header">
+              <div class="os-icon-wrap" [ngClass]="osClass(t.os)">
+                {{ osEmoji(t.os) }}
+              </div>
+              <div class="card-title-block">
+                <div class="card-name">{{ t.name }}</div>
+                <div class="card-os">{{ t.os ?? 'Linux' }}</div>
+              </div>
+              <div class="power-badge" [ngClass]="powerClass(t.powerState)">
+                <span class="power-dot"></span>
+                {{ powerLabel(t.powerState) }}
+              </div>
+            </div>
+
+            <!-- Specs -->
+            <div class="card-specs">
+              <div class="spec-chip"><span class="spec-icon">⚙️</span> {{ t.cpu ?? '…' }} CPU</div>
+              <div class="spec-chip"><span class="spec-icon">💾</span> {{ t.memory ?? '…' }} MB</div>
+              @if (t.ip && t.ip !== 'Powered Off' && t.ip !== 'N/A') {
+                <div class="spec-chip"><span class="spec-icon">🌐</span> {{ t.ip }}</div>
+              }
+            </div>
+
+            <!-- SSH hint -->
+            @if (t.sshUser) {
+              <div class="ssh-hint">
+                🔑 SSH user: <strong style="color:#9aabb8; margin-left:4px;">{{ t.sshUser }}</strong>
+              </div>
+            }
+
+            <!-- Clone button -->
+            <button class="btn-clone"
+                    (click)="onClickClone(t.id, t.name, t.sshUser, t.sshPassword)">
+              Clone this VM →
+            </button>
+
+          </div>
+        }
+      </div>
+    }
+  }
+
+</div>
+
+<!-- Upgrade modal -->
+@if (showUpgradeModal) {
+  <div class="modal-overlay" (click)="showUpgradeModal = false">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-icon">🔒</div>
+      <h3>VM limit reached</h3>
+      <p>Your <strong>FREE</strong> plan allows 1 VM. Upgrade to PRO to get up to 5 VMs.</p>
+      <div class="modal-plans">
+        <div class="modal-plan">
+          <div class="modal-plan-name">FREE</div>
+          <div class="modal-plan-vms">1 VM</div>
+          <div class="modal-plan-price">0€/month</div>
+          <div class="modal-plan-current">Current plan</div>
+        </div>
+        <div class="modal-plan featured">
+          <div class="modal-plan-name">PRO</div>
+          <div class="modal-plan-vms">5 VMs</div>
+          <div class="modal-plan-price">9.99€/month</div>
+          <button class="modal-upgrade-btn" (click)="onClickUpgrade()">Upgrade now</button>
+        </div>
+      </div>
+      <button class="modal-close" (click)="showUpgradeModal = false">Maybe later</button>
+    </div>
+  </div>
+}

@@ -1,0 +1,157 @@
+<div class="admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>VM Templates</h2>
+      <p>Register VMware VMs as cloneable templates for users</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin" class="btn-nav">← Dashboard</a>
+      <a routerLink="/admin/users" class="btn-nav">👥 Users</a>
+      <button class="btn-add" (click)="openAddModal()">+ Add Template</button>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="stats-row">
+    <div class="stat-chip"><strong>{{ templates.length }}</strong> Total</div>
+    <div class="stat-chip active-chip"><strong>{{ activeCount }}</strong> Active</div>
+    <div class="stat-chip formateur-chip"><strong>{{ formateurCount }}</strong> Formateur-only</div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  }
+
+  <!-- Template cards -->
+  @if (!loading) {
+    @if (templates.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">🖥️</div>
+        <p>No templates configured yet.</p>
+        <button class="btn-add" (click)="openAddModal()">Add your first template</button>
+      </div>
+    } @else {
+      <div class="cards-grid">
+        @for (t of templates; track t.id) {
+          <div class="template-card" [class.inactive]="!t.active">
+            <div class="card-header">
+              <div class="os-icon">🖥️</div>
+              <div class="card-title">
+                <span class="name">{{ t.name }}</span>
+                <span class="os-badge">{{ t.os }}</span>
+              </div>
+              <div class="card-badges">
+                @if (t.forFormateurs) {
+                  <span class="badge formateur">Formateur</span>
+                }
+                <span class="badge" [class.active-badge]="t.active" [class.inactive-badge]="!t.active">
+                  {{ t.active ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+            </div>
+
+            <p class="card-desc">{{ t.description || 'No description' }}</p>
+
+            <div class="card-meta">
+              <span class="meta-item">🔑 {{ t.sshUser || 'N/A' }}</span>
+              <span class="meta-item">🆔 {{ t.id }}</span>
+              @if (t.tags) {
+                <div class="tags">
+                  @for (tag of t.tags.split(','); track tag) {
+                    <span class="tag">{{ tag.trim() }}</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-action" [class.red]="t.active" [class.green]="!t.active"
+                      (click)="toggleActive(t)">
+                {{ t.active ? 'Deactivate' : 'Reactivate' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Add Template Modal -->
+  @if (showAddModal) {
+    <div class="modal-backdrop" (click)="showAddModal = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Add VM Template</h3>
+          <button class="btn-close" (click)="showAddModal = false">✕</button>
+        </div>
+        <div class="modal-body">
+
+          <!-- Step 1: pick a VMware VM -->
+          <p class="section-label">① Select a VMware VM to use as template</p>
+          @if (loadingVms) {
+            <div class="loading-wrap"><div class="spinner"></div></div>
+          } @else if (vmwareVms.length === 0) {
+            <p class="hint">No VMs returned from VMware API. Make sure VMware Workstation is running.</p>
+          } @else {
+            <div class="vm-list">
+              @for (vm of vmwareVms; track vm.id) {
+                <div class="vm-row" [class.selected]="form.id === vm.id" (click)="selectVm(vm)">
+                  <span class="vm-name">{{ vmName(vm.path) }}</span>
+                  <span class="vm-id">{{ vm.id }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          <hr class="divider" />
+
+          <!-- Step 2: fill metadata -->
+          <p class="section-label">② Fill template metadata</p>
+
+          <label class="form-label">VMware VM ID *</label>
+          <input class="form-input" [(ngModel)]="form.id" placeholder="e.g. 6NHK32BPQIN1P..." />
+
+          <label class="form-label">Template Name *</label>
+          <input class="form-input" [(ngModel)]="form.name" placeholder="e.g. Ubuntu 22.04 Dev" />
+
+          <label class="form-label">OS *</label>
+          <select class="form-input" [(ngModel)]="form.os">
+            <option value="">-- Select OS --</option>
+            @for (os of OS_OPTIONS; track os) {
+              <option [value]="os">{{ os }}</option>
+            }
+          </select>
+
+          <label class="form-label">Description</label>
+          <textarea class="form-input" [(ngModel)]="form.description" rows="2"
+            placeholder="e.g. Ubuntu 22.04 with Node.js 20 and git pre-installed"></textarea>
+
+          <label class="form-label">SSH Username</label>
+          <input class="form-input" [(ngModel)]="form.sshUser" placeholder="e.g. ubuntu" />
+
+          <label class="form-label">SSH Password</label>
+          <input class="form-input" type="password" [(ngModel)]="form.sshPassword" placeholder="default SSH password" />
+
+          <label class="form-label">Tags (comma-separated)</label>
+          <input class="form-input" [(ngModel)]="form.tags" placeholder="e.g. nodejs,git,vscode" />
+
+          <label class="form-label checkbox-label">
+            <input type="checkbox" [(ngModel)]="form.forFormateurs" />
+            Formateur-only template (hidden from regular users)
+          </label>
+
+          <button class="btn-send" (click)="onSubmit()">Save Template</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Toast -->
+  @if (toast.show) {
+    <div class="toast" [class.toast-error]="toast.type === 'error'">{{ toast.msg }}</div>
+  }
+
+</div>

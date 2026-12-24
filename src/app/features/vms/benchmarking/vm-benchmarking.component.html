@@ -1,0 +1,81 @@
+<div class="bench-panel">
+
+  <div class="bench-header">
+    <span class="bench-title">📊 Benchmarking — {{ vmName }}</span>
+    <div class="bench-controls">
+      <select class="time-select" [(ngModel)]="selectedHours" (change)="load()">
+        <option [value]="1">Last 1h</option>
+        <option [value]="6">Last 6h</option>
+        <option [value]="24">Last 24h</option>
+        <option [value]="72">Last 3 days</option>
+        <option [value]="168">Last 7 days</option>
+      </select>
+      <button class="btn-refresh" (click)="load()">↻ Refresh</button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="bench-loading"><div class="spin"></div><span>Loading data...</span></div>
+  }
+
+  @if (!loading && records.length === 0) {
+    <div class="bench-empty">
+      No data yet. Metrics are collected every 5 minutes while the VM is running.
+    </div>
+  }
+
+  @if (!loading && records.length > 0) {
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Avg CPU</div>
+        <div class="kpi-value blue">{{ avgCpu }}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Max CPU</div>
+        <div class="kpi-value blue dim">{{ maxCpu }}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg RAM</div>
+        <div class="kpi-value green">{{ avgRam }}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Max RAM</div>
+        <div class="kpi-value green dim">{{ maxRam }}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Disk</div>
+        <div class="kpi-value orange">{{ avgDisk }}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Data points</div>
+        <div class="kpi-value gray">{{ records.length }}</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-label blue-label">⚡ CPU Usage (%)</div>
+        <div class="chart-wrap">
+          <canvas #cpuCanvas></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label green-label">🧠 RAM Usage (%)</div>
+        <div class="chart-wrap">
+          <canvas #ramCanvas></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-label orange-label">💾 Disk Usage (%)</div>
+        <div class="chart-wrap">
+          <canvas #diskCanvas></canvas>
+        </div>
+      </div>
+    </div>
+
+  }
+
+</div>

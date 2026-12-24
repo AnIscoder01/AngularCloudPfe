@@ -1,0 +1,255 @@
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h2>Hello, <span class="username">{{username}}</span> — your cloned machines</h2>
+      <p>Manage, edit, delete or clone your VMware instances below.</p>
+    </div>
+    <!-- Plan badge -->
+    <a routerLink="/profile" class="plan-badge plan-{{ plan.toLowerCase() }}">
+      {{ plan === 'PRO' ? '⭐' : plan === 'ENTERPRISE' ? '🏢' : '🆓' }} {{ plan }}
+    </a>
+  </div>
+
+  <!-- VM Quota bar -->
+  <div class="quota-bar-wrap">
+    <div class="quota-info">
+      <span>VM Quota</span>
+      <span class="quota-count">{{ listVm.length }} / {{ maxVms }} VMs</span>
+    </div>
+    <div class="quota-track">
+      <div class="quota-fill"
+           [style.width.%]="quotaPercent"
+           [class.quota-warn]="quotaPercent >= 80"
+           [class.quota-full]="quotaPercent >= 100">
+      </div>
+    </div>
+    @if (quotaPercent >= 100) {
+      <div class="quota-msg">
+        Quota reached — <a routerLink="/profile">upgrade your plan</a> to create more VMs.
+      </div>
+    }
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total VMs</div>
+      <div class="stat-value">{{ listVm.length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Powered on</div>
+      <div class="stat-value on">{{ poweredOnCount }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Powered off</div>
+      <div class="stat-value off">{{ poweredOffCount }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total RAM</div>
+      <div class="stat-value blue">{{ totalRamGb }} GB</div>
+    </div>
+  </div>
+
+  @if (showWait) {
+    <div class="wait-wrap">
+      <div class="spinner"></div>
+      <p style="font-size:13px; color:#888; margin-top:8px;">Processing, please wait...</p>
+    </div>
+  }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">VM name</th>
+          <th style="width:8%">CPU</th>
+          <th style="width:8%">RAM</th>
+          <th style="width:13%">IP address</th>
+          <th style="width:11%">State</th>
+          <th style="width:40%">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (vm of listVm; track vm.id) {
+          <tr>
+           <td>
+  <div class="vm-name">{{ vm.name }}</div>
+  <!-- <div class="vm-id">{{ vm.id }}</div> -->
+</td>
+            <td><span class="chip">{{ vm.cpu ?? '...' }} cores</span></td>
+            <td><span class="chip">{{ vm.memory ?? '...' }} MB</span></td>
+            <td class="ip-cell">
+              @if (vm.booting) {
+                <div class="boot-progress-wrap">
+                  <div class="boot-top">
+                    <span class="mini-spinner"></span>
+                    <span class="booting-text">Booting… {{ vm.bootSeconds }}s</span>
+                    <span class="boot-pct">{{ vm.bootProgress }}%</span>
+                  </div>
+                  <div class="boot-bar-track">
+                    <div class="boot-bar-fill" [style.width.%]="vm.bootProgress"></div>
+                  </div>
+                </div>
+              } @else {
+                <span class="ip-text">{{ vm.ip }}</span>
+              }
+            </td>
+            <td>
+              @if (vm.powerState === 'poweredOn') {
+                <span class="badge badge-on"><span class="dot dot-on"></span>On</span>
+              } @else if (vm.powerState === 'powered-off') {
+                <span class="badge badge-off"><span class="dot dot-off"></span>Off</span>
+              } @else {
+                <span class="badge badge-unknown"><span class="dot dot-unknown"></span>{{ vm.powerState }}</span>
+              }
+            </td>
+            <td>
+              <div class="actions">
+                @if (vm.powerState !== 'poweredOn') {
+                  <button class="btn btn-power-on" (click)="onClickPowerOn(vm.id)">▶ On</button>
+                } @else {
+                  <button class="btn btn-power-off" (click)="onClickPowerOff(vm.id)">⏹ Off</button>
+                }
+                <button class="btn btn-info" (click)="onClickEdit(vm.id)">Edit</button>
+                <button class="btn btn-danger" (click)="onClickDelete(vm.id)">Delete</button>
+                <button class="btn btn-clone" (click)="onClickClone(vm)">⎘ Clone</button>
+                <button class="btn btn-snap" (click)="toggleSnapshots(vm.id)"
+                        [class.btn-snap-active]="snapshotVmId === vm.id">
+                  📸 {{ snapshotVmId === vm.id ? 'Hide' : 'Snapshots' }}
+                </button>
+                @if (vm.powerState === 'poweredOn' && vm.ip && vm.ip !== 'Powered Off' && vm.ip !== 'Booting...' && vm.ip !== 'Unavailable') {
+                  <button class="btn btn-bench" (click)="toggleBench(vm.id)"
+                          [class.btn-bench-active]="benchVmId === vm.id">
+                    📊 {{ benchVmId === vm.id ? 'Hide' : 'Benchmark' }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+
+          <!-- ✅ access row inside @for, after </tr> but still inside the loop -->
+          <!-- Monitoring row -->
+          @if (vm.powerState === 'poweredOn' && vm.ip && vm.ip !== 'Powered Off' && vm.ip !== 'Booting...' && vm.ip !== 'Unavailable') {
+            <tr class="monitoring-row">
+              <td colspan="6">
+                <app-vm-monitoring [ip]="vm.ip" [vmName]="vm.name" />
+              </td>
+            </tr>
+          }
+
+          @if (vm.powerState === 'poweredOn' && vm.ip && vm.ip !== 'Powered Off' && vm.ip !== 'Booting...' && vm.ip !== 'Unavailable') {
+            <tr class="access-row">
+              <td colspan="6">
+                <div class="access-info" [class.ip-ready]="vm.ipJustArrived">
+
+                  <div class="access-top">
+                    @if (vm.ipJustArrived) {
+                      <span class="ready-badge">✓ Ready</span>
+                    }
+                    <span class="access-title">Your machine is ready to connect</span>
+                  </div>
+
+                  <div class="access-methods">
+
+                    <!-- RDP -->
+                    <div class="access-method">
+                      <div class="method-header">
+                        <span class="method-icon">🖥️</span>
+                        <span class="method-name">Remote Desktop (Windows)</span>
+                      </div>
+                      <ol class="method-steps">
+                        <li>Press <kbd>Win + R</kbd>, type <kbd>mstsc</kbd> and press Enter</li>
+                        <li>In the <em>Computer</em> field, enter: <code class="inline-code">{{ vm.ip }}</code>
+                          <button class="copy-btn" (click)="copyToClipboard(vm.ip)">Copy</button>
+                        </li>
+                        <li>Click <strong>More options</strong> → enter username: <code class="inline-code">{{ vm.sshUser ?? 'anis' }}</code>
+                          <button class="copy-btn" (click)="copyToClipboard(vm.sshUser ?? 'anis')">Copy</button>
+                        </li>
+                        <li>Click <strong>Connect</strong> and enter your password</li>
+                      </ol>
+                    </div>
+
+                    <!-- SSH -->
+                    <div class="access-method">
+                      <div class="method-header">
+                        <span class="method-icon">⌨️</span>
+                        <span class="method-name">SSH (Terminal)</span>
+                      </div>
+                      <div class="ssh-line">
+                        <code class="ssh-cmd">ssh {{ vm.sshUser ?? 'anis' }}&#64;{{ vm.ip }}</code>
+                        <button class="copy-btn" (click)="copyToClipboard('ssh ' + (vm.sshUser ?? 'anis') + '@' + vm.ip)">Copy</button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+
+          <!-- Snapshots row -->
+          @if (snapshotVmId === vm.id) {
+            <tr class="snapshot-row">
+              <td colspan="6">
+                <app-vm-snapshots [vmId]="vm.id" [vmName]="vm.name" />
+              </td>
+            </tr>
+          }
+
+          <!-- Benchmarking row -->
+          @if (benchVmId === vm.id && vm.powerState === 'poweredOn' && vm.ip && vm.ip !== 'Powered Off' && vm.ip !== 'Booting...' && vm.ip !== 'Unavailable') {
+            <tr class="bench-row">
+              <td colspan="6">
+                <app-vm-benchmarking [vmIp]="vm.ip" [vmName]="vm.name" />
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ── Clone Modal ─────────────────────────────────────────────── -->
+@if (cloneModal.open) {
+  <div class="modal-backdrop" (click)="closeCloneModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <span class="modal-icon">⎘</span>
+        <div>
+          <h3 class="modal-title">Clone VM</h3>
+          <p class="modal-subtitle">Source: <strong>{{ cloneModal.sourceName }}</strong></p>
+        </div>
+        <button class="modal-close" (click)="closeCloneModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="field-label">New VM name <span class="required">*</span></label>
+        <input class="field-input" [(ngModel)]="cloneModal.newName"
+               placeholder="e.g. my-dev-vm-2" [disabled]="cloneModal.cloning" />
+
+        <label class="field-label" style="margin-top:14px">Description <span class="optional">(optional)</span></label>
+        <input class="field-input" [(ngModel)]="cloneModal.description"
+               placeholder="e.g. Development environment clone" [disabled]="cloneModal.cloning" />
+
+        @if (cloneModal.error) {
+          <div class="modal-error">⚠ {{ cloneModal.error }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeCloneModal()" [disabled]="cloneModal.cloning">Cancel</button>
+        <button class="btn-confirm" (click)="confirmClone()" [disabled]="cloneModal.cloning">
+          @if (cloneModal.cloning) {
+            <span class="btn-spinner"></span> Cloning…
+          } @else {
+            ⎘ Clone VM
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

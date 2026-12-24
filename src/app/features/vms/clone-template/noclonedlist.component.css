@@ -1,0 +1,171 @@
+/* ── Layout ─────────────────────────────────── */
+.page { padding: 2rem 2rem 4rem; max-width: 1100px; margin: 0 auto; }
+
+.page-header { margin-bottom: 2rem; }
+.page-header h2 { font-size: 1.4rem; font-weight: 700; color: #f0f0f0; letter-spacing: -0.02em; }
+.username { color: #1D9E75; }
+.page-header p { font-size: 13.5px; color: #6b7a8d; margin-top: 5px; }
+
+/* ── Stats ──────────────────────────────────── */
+.stats-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem;
+}
+.stat-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px;
+  background: rgba(255,255,255,0.04);
+  border: 0.5px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+}
+.stat-icon { font-size: 18px; }
+.stat-label { font-size: 11px; color: #6b7a8d; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-value { font-size: 20px; font-weight: 700; color: #e8e8e8; line-height: 1; }
+.stat-value.on { color: #1D9E75; }
+.stat-value.off { color: #E24B4A; }
+
+/* ── Template Cards Grid ────────────────────── */
+.templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.template-card {
+  background: rgba(255,255,255,0.03);
+  border: 0.5px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.template-card:hover {
+  border-color: rgba(29,158,117,0.3);
+  transform: translateY(-2px);
+}
+.template-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top left, rgba(29,158,117,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Card header */
+.card-header { display: flex; align-items: center; gap: 14px; }
+
+.os-icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+.os-ubuntu   { background: rgba(233,84,32,0.12);  border: 0.5px solid rgba(233,84,32,0.25); }
+.os-centos   { background: rgba(29,158,117,0.1);  border: 0.5px solid rgba(29,158,117,0.2); }
+.os-debian   { background: rgba(215,7,81,0.1);    border: 0.5px solid rgba(215,7,81,0.2); }
+.os-kali     { background: rgba(55,138,221,0.1);  border: 0.5px solid rgba(55,138,221,0.2); }
+.os-windows  { background: rgba(0,120,212,0.1);   border: 0.5px solid rgba(0,120,212,0.2); }
+.os-default  { background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.1); }
+
+.card-title-block { flex: 1; min-width: 0; }
+.card-name { font-size: 15px; font-weight: 700; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-os   { font-size: 12px; color: #6b7a8d; margin-top: 2px; }
+
+.power-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 4px 9px;
+  border-radius: 99px;
+}
+.power-on  { background: rgba(29,158,117,0.12); color: #1D9E75; }
+.power-off { background: rgba(226,75,74,0.1);   color: #E24B4A; }
+.power-unk { background: rgba(255,255,255,0.05); color: #666; }
+
+.power-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* Card specs */
+.card-specs { display: flex; gap: 8px; flex-wrap: wrap; }
+.spec-chip {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 7px;
+  background: rgba(255,255,255,0.05);
+  border: 0.5px solid rgba(255,255,255,0.07);
+  font-size: 12px; color: #9aabb8;
+}
+.spec-icon { font-size: 11px; }
+
+/* SSH hint */
+.ssh-hint {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 9px;
+  background: rgba(255,255,255,0.03);
+  border: 0.5px solid rgba(255,255,255,0.06);
+  font-size: 12px; color: #6b7a8d;
+  font-family: 'SF Mono', 'Consolas', monospace;
+}
+
+/* Clone button */
+.btn-clone {
+  width: 100%; padding: 10px;
+  background: transparent;
+  border: 0.5px solid rgba(29,158,117,0.4);
+  border-radius: 10px;
+  color: #1D9E75; font-size: 13px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.01em;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-clone:hover {
+  background: rgba(29,158,117,0.1);
+  transform: translateY(-1px);
+}
+.btn-clone:active { transform: translateY(0); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 4rem 2rem; }
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-state p { font-size: 14px; color: #6b7a8d; }
+
+/* Loading */
+.wait-wrap { text-align: center; padding: 2rem; }
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid rgba(255,255,255,0.08);
+  border-top-color: #1D9E75; border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Upgrade modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-card {
+  background: #14181f; border: 0.5px solid rgba(255,255,255,0.1);
+  border-radius: 18px; padding: 2.5rem; max-width: 420px; width: 90%;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.modal-icon { font-size: 44px; margin-bottom: 14px; }
+.modal-card h3 { font-size: 1.25rem; font-weight: 700; color: #eee; margin-bottom: 10px; }
+.modal-card p { font-size: 14px; color: #7a8a98; margin-bottom: 24px; line-height: 1.6; }
+.modal-card p strong { color: #ddd; }
+.modal-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.modal-plan {
+  background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 16px;
+}
+.modal-plan.featured { border-color: rgba(29,158,117,0.4); background: rgba(29,158,117,0.06); }
+.modal-plan-name { font-size: 13px; font-weight: 600; color: #eee; margin-bottom: 4px; }
+.modal-plan-vms { font-size: 22px; font-weight: 700; color: #e8e8e8; margin: 8px 0 4px; }
+.modal-plan-price { font-size: 12px; color: #6b7a8d; margin-bottom: 8px; }
+.modal-plan-current { font-size: 11px; color: #444; font-style: italic; }
+.modal-upgrade-btn {
+  width: 100%; padding: 9px; border-radius: 8px; border: none;
+  background: #1D9E75; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background 0.2s;
+}
+.modal-upgrade-btn:hover { background: #179163; }
+.modal-close {
+  background: transparent; border: none; color: #444;
+  font-size: 13px; cursor: pointer; margin-top: 8px; transition: color 0.2s;
+}
+.modal-close:hover { color: #888; }

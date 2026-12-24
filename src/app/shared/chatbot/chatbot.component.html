@@ -1,0 +1,68 @@
+<!-- Floating button -->
+<button class="fab" (click)="toggle()" [class.fab-open]="open" title="CloudApp Assistant">
+  @if (open) { ✕ } @else { 💬 }
+</button>
+
+<!-- Chat window -->
+@if (open) {
+  <div class="chat-window">
+
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="header-left">
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <div class="bot-name">CloudApp Assistant</div>
+          <div class="bot-status">● Online — powered by Claude AI</div>
+        </div>
+      </div>
+      <button class="btn-close" (click)="toggle()">✕</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" #msgList>
+      @for (msg of messages; track $index) {
+        <div class="msg-wrap" [class.user-wrap]="msg.role === 'user'">
+          @if (msg.role === 'bot') {
+            <div class="bot-icon">🤖</div>
+          }
+          <div class="bubble"
+               [class.user-bubble]="msg.role === 'user'"
+               [class.bot-bubble]="msg.role === 'bot'"
+               [class.bubble-success]="msg.type === 'success'"
+               [class.bubble-error]="msg.type === 'error'"
+               [class.bubble-info]="msg.type === 'info'"
+               [innerHTML]="formatText(msg.text)">
+          </div>
+        </div>
+      }
+
+      @if (loading) {
+        <div class="msg-wrap">
+          <div class="bot-icon">🤖</div>
+          <div class="bubble bot-bubble typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions">
+      <button (click)="input = 'List my VMs'; send()">📋 My VMs</button>
+      <button (click)="input = 'I need a VM with Python, Git and VSCode'; send()">💻 Dev VM</button>
+      <button (click)="input = 'What is my current plan?'; send()">👤 My plan</button>
+    </div>
+
+    <!-- Input -->
+    <div class="chat-input-row">
+      <textarea class="chat-input" [(ngModel)]="input" (keydown)="onEnter($event)"
+                placeholder="Ask me to create a VM, power on/off, or anything..."
+                rows="1"></textarea>
+      <button class="btn-send" (click)="send()" [disabled]="loading || !input.trim()">
+        ➤
+      </button>
+    </div>
+
+  </div>
+}

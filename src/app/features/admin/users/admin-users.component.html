@@ -1,0 +1,222 @@
+<div class="admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>User Management</h2>
+      <p>Manage accounts, plans, VMs, and communications</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin" class="btn-nav">← Dashboard</a>
+      <a routerLink="/admin/logs" class="btn-nav">📋 Logs</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-chip">👥 <strong>{{ totalUsers }}</strong> Users</div>
+    <div class="stat-chip pro">⭐ <strong>{{ proUsers }}</strong> PRO</div>
+    <div class="stat-chip">🆓 <strong>{{ freeUsers }}</strong> FREE</div>
+    @if (pendingFormateurs.length > 0) {
+      <div class="stat-chip pending">🕐 <strong>{{ pendingFormateurs.length }}</strong> Pending Formateur</div>
+    }
+  </div>
+
+  <!-- Pending Formateur Requests -->
+  @if (pendingFormateurs.length > 0) {
+    <div class="pending-section">
+      <h3>🎓 Pending Formateur Requests</h3>
+      <div class="pending-list">
+        @for (u of pendingFormateurs; track u.id) {
+          <div class="pending-card">
+            <div class="pending-info">
+              <span class="avatar">{{ u.username?.charAt(0)?.toUpperCase() }}</span>
+              <div>
+                <strong>{{ u.username }}</strong>
+                <span class="email-cell">{{ u.email }}</span>
+              </div>
+            </div>
+            <div class="pending-actions">
+              <button class="btn-action green" (click)="onApproveFormateur(u)">✅ Approve</button>
+              <button class="btn-action red" (click)="onRejectFormateur(u)">✕ Reject</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user.id) {
+          <tr [class.suspended-row]="user.suspended">
+            <td class="user-cell">
+              <span class="avatar">{{ user.username?.charAt(0)?.toUpperCase() }}</span>
+              {{ user.username }}
+            </td>
+            <td class="email-cell">{{ user.email }}</td>
+            <td>
+              <span class="plan-badge plan-{{ planColor(user.plan) }}">
+                {{ user.plan || 'FREE' }}
+              </span>
+            </td>
+            <td>
+              @if (user.suspended) {
+                <span class="status-badge suspended">⛔ Suspended</span>
+              } @else {
+                <span class="status-badge active">● Active</span>
+              }
+            </td>
+            <td>
+              <div class="actions-cell">
+
+                <!-- Plan dropdown -->
+                <div class="dropdown">
+                  <button class="btn-action blue">Plan ▾</button>
+                  <div class="dropdown-menu">
+                    <button (click)="onChangePlan(user, 'FREE')">🆓 FREE</button>
+                    <button (click)="onChangePlan(user, 'PRO')">⭐ PRO</button>
+                    <button (click)="onChangePlan(user, 'ENTERPRISE')">🏢 ENTERPRISE</button>
+                  </div>
+                </div>
+
+                <!-- Role dropdown -->
+                <div class="dropdown">
+                  <button class="btn-action purple">Role ▾</button>
+                  <div class="dropdown-menu">
+                    <button (click)="onChangeRole(user, 'USER')">👤 USER</button>
+                    <button (click)="onChangeRole(user, 'FORMATEUR')">🎓 FORMATEUR</button>
+                    <button (click)="onChangeRole(user, 'ADMIN')">🛡 ADMIN</button>
+                  </div>
+                </div>
+
+                <!-- View VMs -->
+                <button class="btn-action green" (click)="onViewVms(user)" title="View VMs">💻 VMs</button>
+
+                <!-- Reset Password -->
+                <button class="btn-action orange icon-only" (click)="onResetPassword(user)" title="Reset password">🔑</button>
+
+                <!-- Send Message -->
+                <button class="btn-action blue-light icon-only" (click)="openMessageModal(user)" title="Send message">✉️</button>
+
+                <!-- Suspend / Unsuspend -->
+                <button class="btn-action icon-only"
+                        [class.orange]="!user.suspended"
+                        [class.green]="user.suspended"
+                        (click)="onToggleSuspend(user)"
+                        [title]="user.suspended ? 'Reactivate' : 'Suspend'">
+                  {{ user.suspended ? '▶' : '⛔' }}
+                </button>
+
+                <!-- Delete -->
+                <button class="btn-action red icon-only" (click)="onDeleteUser(user)" title="Delete user">🗑</button>
+
+              </div>
+            </td>
+          </tr>
+        }
+        @if (users.length === 0) {
+          <tr><td colspan="5" class="empty-cell">No users found.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Modal: VMs of user -->
+@if (vmModal.open) {
+  <div class="modal-backdrop" (click)="vmModal.open = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>💻 VMs of {{ vmModal.user?.username }}</h3>
+        <button class="btn-close" (click)="vmModal.open = false">✕</button>
+      </div>
+      <div class="modal-body">
+        @if (vmModal.loading) {
+          <div class="loading-wrap"><div class="spinner"></div></div>
+        }
+        @if (!vmModal.loading && vmModal.vms.length === 0) {
+          <p class="empty-cell">No VMs found for this user.</p>
+        }
+        @if (!vmModal.loading && vmModal.vms.length > 0) {
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (vm of vmModal.vms; track vm.id) {
+                <tr>
+                  <td>{{ vm.name }}</td>
+                  <td class="email-cell" style="font-family:monospace;font-size:11px;">{{ vm.id }}</td>
+                  <td class="email-cell">{{ vm.ip || '—' }}</td>
+                  <td>
+                    @if (vm.status === 'on' || vm.powerState === 'poweredOn') {
+                      <span class="status-badge active">● On</span>
+                    } @else {
+                      <span class="status-badge suspended">● Off</span>
+                    }
+                  </td>
+                  <td>
+                    @if (vm.status === 'on' || vm.powerState === 'poweredOn') {
+                      <button class="btn-action red" (click)="onForceOff(vm)">⏹ Force Off</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: send message -->
+@if (msgModal.open) {
+  <div class="modal-backdrop" (click)="msgModal.open = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>✉️ Message to {{ msgModal.user?.username }}</h3>
+        <button class="btn-close" (click)="msgModal.open = false">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Subject</label>
+        <input class="form-input" [(ngModel)]="msgModal.subject"
+               placeholder="e.g. Important update about your account" />
+        <label class="form-label" style="margin-top:12px;">Message</label>
+        <textarea class="form-input" [(ngModel)]="msgModal.body" rows="5"
+                  placeholder="Write your message here..."></textarea>
+        <button class="btn-send"
+                [disabled]="msgModal.sending || !msgModal.body.trim()"
+                (click)="sendMessage()">
+          {{ msgModal.sending ? 'Sending...' : '✉️ Send Email' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Toast -->
+@if (toast.show) {
+  <div class="toast" [class.toast-error]="toast.type === 'error'">
+    {{ toast.msg }}
+  </div>
+}

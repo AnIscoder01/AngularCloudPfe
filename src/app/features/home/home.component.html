@@ -1,0 +1,263 @@
+<!-- ══════════ NAVBAR ══════════ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" routerLink="/home">
+      <span class="nav-logo">☁</span>
+      <span>CloudApp</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#pricing"  class="nav-link">Pricing</a>
+    </div>
+    <div class="nav-actions">
+      @if (isLoggedIn()) {
+        <a (click)="goDashboard()" class="btn-nav-outline" style="cursor:pointer">Dashboard</a>
+      } @else {
+        <a routerLink="/login"    class="btn-nav-ghost">Sign in</a>
+        <a routerLink="/register" class="btn-nav-primary">Get started</a>
+      }
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-inner">
+    <div class="hero-pill anim-up">
+      <span class="pill-dot"></span> VMware · Ubuntu · CentOS · Kali Linux
+    </div>
+
+    <h1 class="hero-h1 anim-up d1">
+      Your private cloud,<br>
+      <span class="grad">live in 60 seconds</span>
+    </h1>
+
+    <p class="hero-p anim-up d2">
+      Clone pre-configured VM templates, monitor CPU and RAM in real-time,
+      and connect via SSH — all from one clean dashboard.
+    </p>
+
+    <div class="hero-cta anim-up d3">
+      @if (isLoggedIn()) {
+        <a (click)="goDashboard()" class="cta-primary" style="cursor:pointer">
+          Go to dashboard
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      } @else {
+        <a routerLink="/register" class="cta-primary">
+          Start for free
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a routerLink="/login" class="cta-secondary">Sign in</a>
+      }
+    </div>
+
+    <!-- Dashboard mockup -->
+    <div class="mockup anim-up d4">
+      <div class="mockup-bar">
+        <span class="m-dot r"></span>
+        <span class="m-dot y"></span>
+        <span class="m-dot g"></span>
+        <span class="m-url">localhost:4200/machines</span>
+      </div>
+      <div class="mockup-body">
+        <div class="m-sidebar">
+          <div class="m-logo">☁ CloudApp</div>
+          <div class="m-nav-item active">🖥️ My VMs</div>
+          <div class="m-nav-item">📋 Templates</div>
+          <div class="m-nav-item">📊 Usage</div>
+          <div class="m-nav-item">👤 Profile</div>
+        </div>
+        <div class="m-content">
+          <div class="m-stats">
+            <div class="m-stat"><div class="m-stat-v green">3</div><div class="m-stat-l">Running</div></div>
+            <div class="m-stat"><div class="m-stat-v">1</div><div class="m-stat-l">Stopped</div></div>
+            <div class="m-stat"><div class="m-stat-v blue">4/5</div><div class="m-stat-l">Quota</div></div>
+          </div>
+          <div class="m-vm-list">
+            <div class="m-vm">
+              <span class="m-vm-dot on"></span>
+              <span class="m-vm-name">ubuntu-dev-01</span>
+              <span class="m-vm-ip">192.168.1.101</span>
+              <span class="m-vm-badge on">Running</span>
+            </div>
+            <div class="m-vm">
+              <span class="m-vm-dot on"></span>
+              <span class="m-vm-name">centos-web-02</span>
+              <span class="m-vm-ip">192.168.1.102</span>
+              <span class="m-vm-badge on">Running</span>
+            </div>
+            <div class="m-vm">
+              <span class="m-vm-dot off"></span>
+              <span class="m-vm-name">kali-lab-03</span>
+              <span class="m-vm-ip">—</span>
+              <span class="m-vm-badge off">Stopped</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ LOGOS / TRUST BAR ══════════ -->
+<div class="trust-bar">
+  <span class="trust-label">Powered by</span>
+  <div class="trust-items">
+    <span class="trust-item">⚙️ Spring Boot 3</span>
+    <span class="trust-sep">·</span>
+    <span class="trust-item">🅰️ Angular 17</span>
+    <span class="trust-sep">·</span>
+    <span class="trust-item">🖥️ VMware Workstation</span>
+    <span class="trust-sep">·</span>
+    <span class="trust-item">🔒 JWT Auth</span>
+    <span class="trust-sep">·</span>
+    <span class="trust-item">📊 Node Exporter</span>
+  </div>
+</div>
+
+<!-- ══════════ FEATURES ══════════ -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-tag anim-el">Features</div>
+    <h2 class="section-h2 anim-el">Everything you need to manage VMs</h2>
+
+    <div class="features-grid">
+
+      <div class="feat anim-el">
+        <div class="feat-icon clone">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </div>
+        <h3>One-click clone</h3>
+        <p>Pick Ubuntu, CentOS or Kali — your VM is provisioned and assigned a live IP in under a minute.</p>
+      </div>
+
+      <div class="feat anim-el">
+        <div class="feat-icon monitor">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Real-time monitoring</h3>
+        <p>CPU, RAM and disk usage refreshed every 10 seconds via Node Exporter. Email alerts when thresholds are exceeded.</p>
+      </div>
+
+      <div class="feat anim-el">
+        <div class="feat-icon ssh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+        </div>
+        <h3>SSH access guide</h3>
+        <p>Connection command shown directly in the dashboard. Copy in one click and you're inside your VM.</p>
+      </div>
+
+      <div class="feat anim-el">
+        <div class="feat-icon secure">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Role-based access</h3>
+        <p>User, Formateur, Admin — each role sees only what they need. JWT tokens, per-user VM isolation.</p>
+      </div>
+
+      <div class="feat anim-el">
+        <div class="feat-icon session">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Training sessions</h3>
+        <p>Formateurs deploy bulk VM sessions for students in seconds — one action, N identical machines ready to go.</p>
+      </div>
+
+      <div class="feat anim-el">
+        <div class="feat-icon usage">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3>Usage history</h3>
+        <p>Every power-on, clone and delete is logged with duration and timestamp. Full audit trail for admins.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PRICING ══════════ -->
+<section class="section alt" id="pricing">
+  <div class="section-inner">
+    <div class="section-tag anim-el">Pricing</div>
+    <h2 class="section-h2 anim-el">Simple, transparent pricing</h2>
+    <p class="section-sub anim-el">Start free. Upgrade when you need more power.</p>
+
+    <div class="plans-grid">
+
+      <div class="plan anim-el">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">0€<span>/mo</span></div>
+        <div class="plan-desc">Perfect for getting started</div>
+        <ul class="plan-list">
+          <li class="ok">1 VM</li>
+          <li class="ok">SSH access</li>
+          <li class="ok">Real-time monitoring</li>
+          <li class="ok">Usage history</li>
+          <li class="no">Edit CPU / RAM</li>
+          <li class="no">Priority support</li>
+        </ul>
+        <a routerLink="/register" class="plan-btn">Get started free</a>
+      </div>
+
+      <div class="plan featured anim-el">
+        <div class="plan-popular">Most popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">9.99€<span>/mo</span></div>
+        <div class="plan-desc">For developers &amp; teams</div>
+        <ul class="plan-list">
+          <li class="ok">Up to 5 VMs</li>
+          <li class="ok">SSH access</li>
+          <li class="ok">Real-time monitoring</li>
+          <li class="ok">Usage history</li>
+          <li class="ok">Edit CPU / RAM</li>
+          <li class="ok">Priority support</li>
+        </ul>
+        <a routerLink="/register" class="plan-btn primary">Start Pro</a>
+      </div>
+
+      <div class="plan anim-el">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">Custom</div>
+        <div class="plan-desc">For large organizations</div>
+        <ul class="plan-list">
+          <li class="ok">Unlimited VMs</li>
+          <li class="ok">SSH access</li>
+          <li class="ok">Real-time monitoring</li>
+          <li class="ok">Usage history</li>
+          <li class="ok">Edit CPU / RAM</li>
+          <li class="ok">Dedicated support</li>
+        </ul>
+        <a routerLink="/register" class="plan-btn">Contact us</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CTA ══════════ -->
+<section class="cta-section anim-el">
+  <div class="cta-glow"></div>
+  <h2>Ready to deploy your first VM?</h2>
+  <p>Join CloudApp — it takes 30 seconds to create your account.</p>
+  <a routerLink="/register" class="cta-primary large">Create free account</a>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="nav-logo">☁</span> CloudApp
+    </div>
+    <div class="footer-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a routerLink="/login">Sign in</a>
+      <a routerLink="/register">Register</a>
+    </div>
+    <div class="footer-copy">© 2026 CloudApp — Built with Spring Boot · Angular · VMware</div>
+  </div>
+</footer>

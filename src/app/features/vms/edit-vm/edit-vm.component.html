@@ -1,0 +1,86 @@
+<div class="edit-page">
+
+  @if (loading) {
+    <div class="loading-wrap">
+      <div class="spinner"></div>
+      <p>Loading VM configuration...</p>
+    </div>
+  }
+
+  @if (!loading) {
+    <div class="edit-card">
+      <div class="edit-header">
+        <h2>Edit VM configuration</h2>
+        @if (canEdit) {
+          <span class="plan-chip pro">PRO</span>
+        } @else {
+          <span class="plan-chip free">FREE</span>
+        }
+      </div>
+      <p class="edit-sub">VM ID: <code>{{ id }}</code></p>
+
+      <div class="form-group">
+        <label>CPU (cores)</label>
+        <input type="number" [(ngModel)]="cpu" min="1" max="16" />
+      </div>
+
+      <div class="form-group">
+        <label>RAM (MB)</label>
+        <input type="number" [(ngModel)]="memory" min="512" step="512" />
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-save" (click)="save()">Save changes</button>
+        <button class="btn-back" (click)="goBack()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  <!-- Paywall modal -->
+  @if (showPaywall) {
+    <div class="modal-overlay" (click)="showPaywall = false">
+      <div class="paywall-card" (click)="$event.stopPropagation()">
+        <div class="paywall-icon">🔒</div>
+        <h2 class="paywall-title">PRO feature</h2>
+        <p class="paywall-sub">
+          Modifying VM resources (CPU &amp; RAM) requires a <strong>PRO</strong> plan.
+          Upgrade to apply your changes.
+        </p>
+
+        <div class="plan-compare">
+          <div class="plan-box plan-free">
+            <div class="plan-name">FREE</div>
+            <ul>
+              <li>✅ 1 VM</li>
+              <li>✅ SSH &amp; RDP access</li>
+              <li>✅ Real-time monitoring</li>
+              <li class="locked">🔒 Edit CPU / RAM</li>
+              <li class="locked">🔒 Multiple VMs</li>
+            </ul>
+          </div>
+          <div class="plan-box plan-pro">
+            <div class="plan-badge">Recommended</div>
+            <div class="plan-name">PRO</div>
+            <ul>
+              <li>✅ Up to 5 VMs</li>
+              <li>✅ SSH &amp; RDP access</li>
+              <li>✅ Real-time monitoring</li>
+              <li>✅ Edit CPU / RAM</li>
+              <li>✅ Priority support</li>
+            </ul>
+          </div>
+        </div>
+
+        <button class="btn-upgrade" (click)="upgrade()" [disabled]="redirecting">
+          @if (redirecting) {
+            <span class="btn-spinner"></span> Redirecting...
+          } @else {
+            ⚡ Upgrade to PRO
+          }
+        </button>
+        <button class="btn-back" (click)="showPaywall = false">Not now</button>
+      </div>
+    </div>
+  }
+
+</div>

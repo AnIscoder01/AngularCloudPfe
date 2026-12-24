@@ -1,0 +1,92 @@
+<div class="monitoring-panel">
+
+  @if (status === 'loading') {
+    <div class="mon-loading">
+      <span class="mini-spinner"></span>
+      <span>Loading metrics...</span>
+    </div>
+  }
+
+  @if (status === 'unavailable') {
+    <div class="mon-unavailable">
+      Node Exporter unreachable on {{ ip }}:9100
+    </div>
+  }
+
+  @if (status === 'ok' && metrics) {
+    <div class="metrics-grid">
+
+      <!-- CPU -->
+      <div class="metric-card" [class]="alertLevel(metrics.cpuPercent)">
+        <div class="metric-header">
+          <span class="metric-icon">⚡</span>
+          <span class="metric-label">CPU</span>
+          <span class="metric-value" [class]="alertLevel(metrics.cpuPercent)">
+            {{ metrics.cpuPercent }}%
+          </span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill cpu" [style.width.%]="metrics.cpuPercent"
+               [class]="alertLevel(metrics.cpuPercent)"></div>
+        </div>
+        <div class="metric-sub">Load: {{ metrics.load1 }} / {{ metrics.load5 }} / {{ metrics.load15 }}</div>
+      </div>
+
+      <!-- RAM -->
+      <div class="metric-card" [class]="alertLevel(metrics.ramPercent)">
+        <div class="metric-header">
+          <span class="metric-icon">🧠</span>
+          <span class="metric-label">RAM</span>
+          <span class="metric-value" [class]="alertLevel(metrics.ramPercent)">
+            {{ metrics.ramPercent }}%
+          </span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill ram" [style.width.%]="metrics.ramPercent"
+               [class]="alertLevel(metrics.ramPercent)"></div>
+        </div>
+        <div class="metric-sub">{{ metrics.ramUsedMb }} MB / {{ metrics.ramTotalMb }} MB</div>
+      </div>
+
+      <!-- DISK -->
+      <div class="metric-card" [class]="alertLevel(metrics.diskPercent)">
+        <div class="metric-header">
+          <span class="metric-icon">💾</span>
+          <span class="metric-label">Disk</span>
+          <span class="metric-value" [class]="alertLevel(metrics.diskPercent)">
+            {{ metrics.diskPercent }}%
+          </span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill disk" [style.width.%]="metrics.diskPercent"
+               [class]="alertLevel(metrics.diskPercent)"></div>
+        </div>
+        <div class="metric-sub">{{ metrics.diskUsedGb }} GB / {{ metrics.diskTotalGb }} GB</div>
+      </div>
+
+    </div>
+
+    <!-- Alerts -->
+    @if (alertLevel(metrics.cpuPercent) !== 'normal' ||
+         alertLevel(metrics.ramPercent) !== 'normal' ||
+         alertLevel(metrics.diskPercent) !== 'normal') {
+      <div class="alert-banner"
+           [class.critical]="alertLevel(metrics.cpuPercent) === 'critical' ||
+                             alertLevel(metrics.ramPercent) === 'critical' ||
+                             alertLevel(metrics.diskPercent) === 'critical'">
+        ⚠️
+        @if (alertLevel(metrics.cpuPercent) !== 'normal') {
+          <span>CPU at {{ metrics.cpuPercent }}%</span>
+        }
+        @if (alertLevel(metrics.ramPercent) !== 'normal') {
+          <span>RAM at {{ metrics.ramPercent }}%</span>
+        }
+        @if (alertLevel(metrics.diskPercent) !== 'normal') {
+          <span>Disk at {{ metrics.diskPercent }}%</span>
+        }
+        — consider upgrading your plan or freeing resources.
+      </div>
+    }
+  }
+
+</div>

@@ -1,0 +1,26 @@
+/* payment success — inherits shared tokens from styles.css */
+.success-page {
+  min-height: 80vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.success-card {
+  background: rgba(255,255,255,0.03); border: 0.5px solid rgba(29,158,117,0.25);
+  border-radius: 20px; padding: 3rem 3.5rem; max-width: 480px; width: 100%;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(29,158,117,0.07);
+}
+.success-icon { font-size: 52px; margin-bottom: 1.2rem; }
+.success-card h2 { font-size: 1.5rem; font-weight: 700; color: #eee; margin: 0 0 10px; }
+.success-card p  { font-size: 14px; color: #6b7a8d; line-height: 1.6; margin: 0 0 1.8rem; }
+.plan-highlight {
+  display: inline-block; padding: 4px 16px; border-radius: 99px; margin-bottom: 1.5rem;
+  background: rgba(180,140,247,0.12); border: 0.5px solid rgba(180,140,247,0.3);
+  color: #b48cf7; font-size: 13px; font-weight: 700;
+}
+.btn-continue {
+  display: inline-block; padding: 12px 28px; border-radius: 12px; border: none;
+  background: #1D9E75; color: #fff; font-size: 14px; font-weight: 700;
+  text-decoration: none; cursor: pointer; transition: background 0.2s;
+}
+.btn-continue:hover { background: #179163; }

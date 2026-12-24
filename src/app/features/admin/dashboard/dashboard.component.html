@@ -1,0 +1,116 @@
+@if (!isAdmin) {
+  <div class="denied"><div class="denied-card"><div style="font-size:48px">🔒</div><h3>Access denied</h3></div></div>
+}
+
+@if (isAdmin) {
+<div class="admin-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>Admin Dashboard</h2>
+      <p>Welcome back, <span class="username">{{ username }}</span> — platform overview</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin/users" class="btn-nav">👥 Users</a>
+      <a routerLink="/admin/logs"      class="btn-nav">📋 All Logs</a>
+      <a routerLink="/admin/templates" class="btn-nav">🖥️ Templates</a>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-wrap"><div class="spinner"></div></div>
+  }
+
+  @if (!loading && stats) {
+    <!-- Stats grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue-icon">👥</div>
+        <div class="stat-body">
+          <div class="stat-label">Total users</div>
+          <div class="stat-value">{{ stats.totalUsers }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green-icon">🖥️</div>
+        <div class="stat-body">
+          <div class="stat-label">Total VMs</div>
+          <div class="stat-value">{{ stats.totalVms }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple-icon">⚡</div>
+        <div class="stat-body">
+          <div class="stat-label">PRO users</div>
+          <div class="stat-value pro">{{ stats.proUsers }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange-icon">💶</div>
+        <div class="stat-body">
+          <div class="stat-label">Estimated revenue</div>
+          <div class="stat-value revenue">{{ stats.estimatedRevenue }}€<span>/mo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan breakdown -->
+    <div class="section-title">Plan distribution</div>
+    <div class="plan-bar-wrap">
+      <div class="plan-bar">
+        <div class="plan-bar-fill pro"
+             [style.width.%]="stats.totalUsers > 0 ? (stats.proUsers / stats.totalUsers * 100) : 0">
+        </div>
+        <div class="plan-bar-fill free"
+             [style.width.%]="stats.totalUsers > 0 ? (stats.freeUsers / stats.totalUsers * 100) : 0">
+        </div>
+      </div>
+      <div class="plan-legend">
+        <span class="legend-item pro-dot">PRO — {{ stats.proUsers }} users</span>
+        <span class="legend-item free-dot">FREE — {{ stats.freeUsers }} users</span>
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="section-title">Recent platform activity</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>User</th>
+            <th>VM</th>
+            <th>Date</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of recentLogs; track log.id) {
+            <tr>
+              <td>
+                <span class="action-badge action-{{ actionColor(log.action) }}">
+                  {{ actionIcon(log.action) }} {{ log.action }}
+                </span>
+              </td>
+              <td class="user-cell">{{ log.user?.username ?? '—' }}</td>
+              <td class="vm-cell">{{ log.vmName }}</td>
+              <td class="date-cell">{{ log.startedAt | date:'dd/MM/yy HH:mm' }}</td>
+              <td class="dur-cell">
+                @if (log.durationMinutes != null && log.durationMinutes > 0) {
+                  {{ log.durationMinutes }} min
+                } @else { — }
+              </td>
+            </tr>
+          }
+          @if (recentLogs.length === 0) {
+            <tr><td colspan="5" class="empty-cell">No activity yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <a routerLink="/admin/logs" class="see-all-link">See all logs →</a>
+  }
+
+</div>
+}

@@ -1,3 +1,7 @@
-<app-header/>
+@if (showHeader) {
+  <app-header/>
+}
+<app-session-expired-dialog></app-session-expired-dialog>
 <router-outlet />
+<app-chatbot />
 

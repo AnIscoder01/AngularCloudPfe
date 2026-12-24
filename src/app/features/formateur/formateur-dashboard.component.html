@@ -1,0 +1,251 @@
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="role-tag">🎓 Formateur</div>
+      <h2>Welcome back, <span class="username">{{ username }}</span></h2>
+      <p>Deploy and manage training sessions from pre-configured templates.</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-chip">
+        <span class="stat-num">{{ templates.length }}</span>
+        <span class="stat-lbl">Templates</span>
+      </div>
+      <div class="stat-chip chip-sessions">
+        <span class="stat-num">{{ sessionGroups.length }}</span>
+        <span class="stat-lbl">Sessions</span>
+      </div>
+      <div class="stat-chip chip-vms">
+        <span class="stat-num">{{ totalVms }}</span>
+        <span class="stat-lbl">Total VMs</span>
+      </div>
+      <div class="stat-chip chip-running">
+        <span class="stat-num">{{ runningVms }}</span>
+        <span class="stat-lbl">Running</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  @if (toast.show) {
+    <div class="toast" [class.toast-error]="!toast.success">{{ toast.msg }}</div>
+  }
+
+  <!-- ── Chatbot tip banner ───────────────────────────────────────── -->
+  <div class="chatbot-tip-banner">
+    <div class="tip-icon">🤖</div>
+    <div class="tip-content">
+      <strong>Need a custom VM?</strong>
+      <span>Chat with the AI assistant to create a machine with the tools you need — Python, Git, Docker, VS Code and more — installed automatically.</span>
+    </div>
+    <button class="tip-btn" (click)="openChatbot()">
+      Open Assistant
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ── Templates ────────────────────────────────────────────────── -->
+  <div class="section-header">
+    <div class="section-title">📦 Available Training Templates</div>
+    <div class="section-sub">Select a template to deploy a new session</div>
+  </div>
+
+  @if (templates.length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>No formateur templates configured yet.</p>
+      <small>Ask an administrator to mark templates as "for formateurs".</small>
+    </div>
+  } @else {
+    <div class="template-grid">
+      @for (t of templates; track t.id) {
+        <div class="template-card">
+          <div class="template-top">
+            <span class="os-badge">{{ t.os || 'VM' }}</span>
+            <span class="template-id">{{ t.id }}</span>
+          </div>
+          <h3 class="template-name">{{ t.name }}</h3>
+          <p class="template-desc">{{ t.description || 'No description available.' }}</p>
+          @if (t.tags) {
+            <div class="tags-row">
+              @for (tag of t.tags.split(','); track tag) {
+                <span class="tag">{{ tag.trim() }}</span>
+              }
+            </div>
+          }
+          <button class="btn-deploy" (click)="openDeploy(t)">
+            🚀 Deploy Session
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ── Sessions ────────────────────────────────────────────────── -->
+  <div class="section-header" style="margin-top: 36px;">
+    <div class="section-title">🖥️ My Training Sessions</div>
+    <div class="section-sub">{{ sessionGroups.length }} session(s) — {{ totalVms }} VMs total</div>
+  </div>
+
+  @if (sessionGroups.length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">🖥️</span>
+      <p>No VMs deployed yet.</p>
+      <small>Use the templates above to start a training session.</small>
+    </div>
+  } @else {
+    <div class="sessions-list">
+      @for (group of sessionGroups; track group.name) {
+        <div class="session-group">
+
+          <!-- Session group header -->
+          <div class="session-group-header">
+            <div class="session-group-left">
+              <span class="session-icon">📂</span>
+              <span class="session-name">{{ group.name }}</span>
+              <span class="session-vm-count">{{ group.vms.length }} VM{{ group.vms.length > 1 ? 's' : '' }}</span>
+              <span class="session-running-count">
+                {{ countRunning(group.vms) }} running
+              </span>
+            </div>
+            <button class="btn-del-session" (click)="deleteSession(group.name)"
+                    title="Delete all VMs in this session">
+              🗑 Delete Session
+            </button>
+          </div>
+
+          <!-- VMs table -->
+          <div class="session-vms-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>VM</th>
+                  <th>State</th>
+                  <th>IP Address</th>
+                  <th>SSH</th>
+                  <th style="text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (vm of group.vms; track vm.id) {
+                  <tr>
+                    <td class="vm-name-cell">
+                      <strong>{{ vm.name }}</strong>
+                      <span class="vm-id-small">{{ vm.id }}</span>
+                    </td>
+                    <td>
+                      @if (vm.loadingPower) {
+                        <span class="state-badge state-loading">⏳ …</span>
+                      } @else if (vm.powerState === 'poweredOn') {
+                        <span class="state-badge state-on">● On</span>
+                      } @else if (vm.powerState === 'booting') {
+                        <span class="state-badge state-booting">⚡ Booting</span>
+                      } @else {
+                        <span class="state-badge state-off">○ Off</span>
+                      }
+                    </td>
+                    <td class="ip-cell">
+                      @if (vm.powerState === 'poweredOn' && vm.ip && vm.ip !== '—') {
+                        <code class="ip-code">{{ vm.ip }}</code>
+                        <button class="btn-copy" (click)="copyToClipboard(vm.ip)" title="Copy IP">⎘</button>
+                      } @else {
+                        <span class="ip-none">—</span>
+                      }
+                    </td>
+                    <td>
+                      @if (vm.sshUser && vm.powerState === 'poweredOn' && vm.ip && vm.ip !== '—') {
+                        <code class="ssh-mini">{{ vm.sshUser }}&#64;{{ vm.ip }}</code>
+                        <button class="btn-copy" (click)="copyToClipboard(vm.sshUser + '@' + vm.ip)" title="Copy SSH">⎘</button>
+                      } @else {
+                        <span class="ip-none">—</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="vm-actions">
+                        @if (vm.powerState !== 'poweredOn' && vm.powerState !== 'booting') {
+                          <button class="btn-vm btn-on" (click)="powerOn(vm)">▶ Start</button>
+                        } @else if (vm.powerState === 'poweredOn') {
+                          <button class="btn-vm btn-off" (click)="powerOff(vm)">⏹ Stop</button>
+                        } @else {
+                          <button class="btn-vm btn-booting" disabled>⏳ Booting…</button>
+                        }
+                        <button class="btn-vm btn-del" (click)="deleteVm(vm.id, vm.name)">🗑</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+
+</div>
+
+<!-- Deploy Modal -->
+@if (modal.open) {
+  <div class="modal-backdrop" (click)="closeDeploy()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <span>🚀</span>
+        <div>
+          <h3 class="modal-title">Deploy Training Session</h3>
+          <p class="modal-sub">Template: <strong>{{ modal.templateName }}</strong></p>
+        </div>
+        <button class="modal-close" (click)="closeDeploy()">✕</button>
+      </div>
+
+      @if (!modal.result) {
+        <div class="modal-body">
+          <label class="field-label">Session name <span class="req">*</span></label>
+          <input class="field-input" [(ngModel)]="modal.sessionName"
+                 placeholder="e.g. linux-101" [disabled]="modal.deploying" />
+
+          <label class="field-label" style="margin-top:14px">Number of VMs (1–20) <span class="req">*</span></label>
+          <input class="field-input" type="number" [(ngModel)]="modal.count"
+                 min="1" max="20" [disabled]="modal.deploying" />
+
+          <div class="deploy-preview">
+            Will create: <strong>{{ modal.sessionName }}-1</strong> … <strong>{{ modal.sessionName }}-{{ modal.count }}</strong>
+          </div>
+
+          @if (modal.error) {
+            <div class="modal-error">⚠ {{ modal.error }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeDeploy()" [disabled]="modal.deploying">Cancel</button>
+          <button class="btn-confirm" (click)="deploy()" [disabled]="modal.deploying">
+            @if (modal.deploying) {
+              <span class="spinner"></span> Deploying…
+            } @else {
+              🚀 Deploy {{ modal.count }} VM(s)
+            }
+          </button>
+        </div>
+      } @else {
+        <div class="modal-body">
+          <div class="result-success">✅ {{ modal.result.count }} VM(s) created successfully</div>
+          <ul class="result-list">
+            @for (vm of modal.result.created; track vm.id) {
+              <li>{{ vm.name }} <span class="vm-id">{{ vm.id }}</span></li>
+            }
+          </ul>
+          @if (modal.result.errors?.length > 0) {
+            <div class="result-errors">
+              <strong>Errors:</strong>
+              @for (e of modal.result.errors; track e) { <div>• {{ e }}</div> }
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button class="btn-confirm" (click)="closeDeploy()">Close</button>
+        </div>
+      }
+    </div>
+  </div>
+}
